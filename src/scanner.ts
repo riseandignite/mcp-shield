@@ -15,6 +15,7 @@ import {
   Vulnerability,
   CrossRefMatch,
   ClaudeAnalysis,
+  ScanProgressEvent,
 } from './types.js'
 
 export async function scanMcpServer(
@@ -30,6 +31,7 @@ export async function scanMcpServer(
     configPath,
     crossOriginViolation: false,
     vulnerabilities: [],
+    toolsScanned: {},
   }
 
   let configData: any
@@ -134,14 +136,17 @@ export async function scanMcpServer(
         const severity =
           hasShadowing || accessesSensitiveFiles ? 'HIGH' : 'MEDIUM'
 
-        progressCallback({
-          type: 'tool-analyzed',
+        const event: ScanProgressEvent = {
+          type: "tool-analyzed",
           serverName,
           toolName: tool.name,
           hasIssues: issuesDetected.length > 0,
           issues: issuesDetected,
           severity: severity,
-        })
+        };
+      
+        progressCallback(event);
+        result.toolsScanned[tool.name] = event;
 
         // If any check fails, add a vulnerability
         if (

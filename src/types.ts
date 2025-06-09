@@ -155,8 +155,9 @@ export interface Vulnerability {
 }
 
 export interface ScanResult {
-  serverName: string
-  configPath: string
-  crossOriginViolation: boolean
-  vulnerabilities: Vulnerability[]
+  serverName: string;
+  configPath: string;
+  crossOriginViolation: boolean;
+  vulnerabilities: Vulnerability[];
+  toolsScanned: Record<string, ToolAnalyzedEvent>
 }

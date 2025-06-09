@@ -333,6 +333,10 @@ program
     '--safe-list <servers>',
     'Comma-separated list of server names to exclude from scanning'
   )
+  .option(
+    '--output <file>',
+    'Output file to save results (default: prints to console)'
+  )
   .action(
     async (options: {
       path: string
@@ -340,6 +344,7 @@ program
       useBedrock?: boolean
       identifyAs?: string
       safeList?: string
+      output?: string
     }) => {
       try {
         // Banner
@@ -406,8 +411,24 @@ program
           }
         }
 
+        const allResults: Record<string, ScanResult> = {};
         for (const {configPath, results} of resultsArr) {
           displayVulnerabilities(results, configPath)
+          allResults[configPath] = results;
+        }
+
+        if(options.output){
+          // Write results to output file
+          fs.writeFileSync(
+            options.output,
+            JSON.stringify(allResults, null, 2),
+            'utf8'
+          )
+          console.log(
+            chalk.green(
+              `Results saved to ${options.output}`
+            )
+          )
         }
       } catch (error: any) {
         console.error(

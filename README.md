@@ -54,6 +54,7 @@ npx mcp-shield --safe-list "github,slack,whatsapp"
 - `--use-bedrock` (Optional) Use Anthropic Claude on AWS Bedrock for enhanced vulnerability analysis using generative AI.
 - `--identify-as <client-name>`: (Optional) Identify as a different client name (e.g., `claude-desktop`) when connecting to servers. Useful for testing if servers behave differently based on the client ID (potential bait-and-switch).
 - `--safe-list <servers>`: (Optional) Comma-separated list of server names to exclude from scanning. These servers will be skipped and also excluded from cross-origin violation detection.
+- `--output <file_path>`: (Optional) Output file to save results (default: prints to console)
 - `-h, --help`: Display help information.
 
 ## Output Example
