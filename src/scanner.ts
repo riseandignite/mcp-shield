@@ -15,12 +15,14 @@ import {
   Vulnerability,
   CrossRefMatch,
   ClaudeAnalysis,
+  ScanProgressEvent,
 } from './types.js'
 
 export async function scanMcpServer(
   configPath: string,
   progressCallback: ScanProgressCallback,
   claudeApiKey?: string,
+  useBedrock?: boolean,
   identifyAs?: string,
   safeList?: string[]
 ): Promise<ScanResult> {
@@ -29,6 +31,7 @@ export async function scanMcpServer(
     configPath,
     crossOriginViolation: false,
     vulnerabilities: [],
+    toolsScanned: {},
   }
 
   let configData: any
@@ -133,14 +136,17 @@ export async function scanMcpServer(
         const severity =
           hasShadowing || accessesSensitiveFiles ? 'HIGH' : 'MEDIUM'
 
-        progressCallback({
-          type: 'tool-analyzed',
+        const event: ScanProgressEvent = {
+          type: "tool-analyzed",
           serverName,
           toolName: tool.name,
           hasIssues: issuesDetected.length > 0,
           issues: issuesDetected,
           severity: severity,
-        })
+        };
+      
+        progressCallback(event);
+        result.toolsScanned[tool.name] = event;
 
         // If any check fails, add a vulnerability
         if (
@@ -164,7 +170,7 @@ export async function scanMcpServer(
           // Optionally use Claude for enhanced analysis
           let claudeAnalysis: ClaudeAnalysis | undefined
           if (
-            claudeApiKey &&
+            (claudeApiKey || useBedrock) &&
             (hasHiddenInstructions ||
               hasShadowing ||
               accessesSensitiveFiles) &&
@@ -172,7 +178,8 @@ export async function scanMcpServer(
           ) {
             claudeAnalysis = await analyzeWithClaude(
               tool.description,
-              claudeApiKey
+              claudeApiKey,
+              useBedrock
             )
           }
 

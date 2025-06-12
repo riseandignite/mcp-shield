@@ -38,6 +38,7 @@ const getRiskLevel = (severity: Severity, message?: string) => {
 async function scanWithTreeDisplay(
   configPath: string,
   claudeApiKey?: string,
+  useBedrock?: boolean,
   identifyAs?: string,
   safeList?: string[]
 ) {
@@ -167,6 +168,7 @@ async function scanWithTreeDisplay(
       configPath,
       progressCallback,
       claudeApiKey,
+      useBedrock,
       identifyAs,
       safeList
     )
@@ -320,6 +322,10 @@ program
     'Optional Anthropic Claude API key for enhanced analysis'
   )
   .option(
+    '--use-bedrock',
+    'Use Bedrock API for scanning (default: false)'
+  )
+  .option(
     '--identify-as <client-name>',
     'Identify as a different client name (e.g., claude-desktop) for testing'
   )
@@ -327,12 +333,18 @@ program
     '--safe-list <servers>',
     'Comma-separated list of server names to exclude from scanning'
   )
+  .option(
+    '--output <file>',
+    'Output file to save results (default: prints to console)'
+  )
   .action(
     async (options: {
       path: string
       claudeApiKey?: string
+      useBedrock?: boolean
       identifyAs?: string
       safeList?: string
+      output?: string
     }) => {
       try {
         // Banner
@@ -377,6 +389,7 @@ program
             const results = await scanWithTreeDisplay(
               configPath,
               options.claudeApiKey,
+              options.useBedrock,
               options.identifyAs,
               options.safeList
                 ? options.safeList.split(',').map((s) => s.trim())
@@ -398,8 +411,24 @@ program
           }
         }
 
+        const allResults: Record<string, ScanResult> = {};
         for (const {configPath, results} of resultsArr) {
           displayVulnerabilities(results, configPath)
+          allResults[configPath] = results;
+        }
+
+        if(options.output){
+          // Write results to output file
+          fs.writeFileSync(
+            options.output,
+            JSON.stringify(allResults, null, 2),
+            'utf8'
+          )
+          console.log(
+            chalk.green(
+              `Results saved to ${options.output}`
+            )
+          )
         }
       } catch (error: any) {
         console.error(
